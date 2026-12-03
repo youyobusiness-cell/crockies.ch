@@ -466,11 +466,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .cart-total {display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding:10px 12px;border-radius:10px;background:#eddfce;color:#3a1b12;font-size:12px;}
 .cart-total strong {font:600 21px var(--app-font-serif);color:#8e492e;}
 .pickup-fields {display:grid;gap:10px;margin-bottom:13px;}
+.customer-name-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .pickup-fields label {display:grid;gap:5px;color:#6b594d;font-size:10px;font-weight:600;}
 .pickup-fields input {width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid #ddcbb8;border-radius:8px;background:#fffaf2;color:#3a1b12;font:12px var(--app-font-sans);}
 .pickup-fields input:focus {outline:2px solid #9b5435;outline-offset:1px;}
 .pickup-date-time {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .drawer-foot .button-dark:disabled {background:#baa99c;color:#f5f0e5;cursor:not-allowed;box-shadow:none;}
+.order-confirm-backdrop {position:fixed;inset:0;z-index:50;border:0;background:#1b0d09b8;}
+.order-confirm-dialog {position:fixed;z-index:51;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 40px));max-height:90dvh;overflow:auto;padding:clamp(28px,5vw,48px);border:1px solid #ddcbb8;border-radius:20px;background:#f5f0e5;color:#3a1b12;text-align:center;box-shadow:0 24px 80px #1b0d0940;}
+.order-confirm-mark {width:52px;height:52px;margin:0 auto 17px;border:1px solid #d8b882;border-radius:50%;display:grid;place-items:center;background:#eddfce;color:#8e492e;font:500 28px var(--app-font-serif);}
+.order-confirm-dialog .eyebrow {margin:0 0 10px;color:#8e492e;font-size:10px;letter-spacing:.16em;text-transform:uppercase;}
+.order-confirm-dialog h2 {margin:0 0 13px;font:500 clamp(30px,5vw,42px)/1.08 var(--app-font-serif);letter-spacing:-.025em;}
+.order-confirm-dialog > p:last-of-type {max-width:420px;margin:0 auto;color:#6b594d;font-size:15px;line-height:1.7;}
+.order-confirm-actions {display:flex;justify-content:center;gap:12px;margin-top:27px;}
+.order-confirm-actions .button-outline,.order-confirm-actions .button-dark {min-height:48px;padding:0 22px;}
+.order-confirm-actions .button-outline {border:1px solid #baa493;background:transparent;color:#3a1b12;}
 .mobile-menu {position:absolute;top:77px;left:0;right:0;background:#f5f0e5;padding:14px 24px 24px;box-shadow:0 18px 20px #3a1b1210;display:grid;gap:0;}
 .mobile-menu a {padding:14px 0;border-bottom:1px solid #3a1b121c;color:#3a1b12;text-decoration:none;font-size:14px;}
 .sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -492,6 +502,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
  .story-band{padding:58px 25px;grid-template-columns:1fr;gap:20px}.story-band h2{font-size:44px;margin:12px 0}.story-copy,.story-points{grid-column:auto}.story-points{margin-top:8px}
  .section{padding:66px 22px}.section-head{display:block;margin-bottom:27px}.section-heading h2{font-size:47px}.section-intro{margin-top:17px}.product-grid,.gift-grid{grid-template-columns:1fr;gap:16px}.product-card:last-child:nth-child(4){grid-column:auto}.cookie-plate{height:240px}.cookie-illustration{width:185px;height:185px}.product-info h3{font-size:27px}.product-info p{min-height:unset}.gift-art{height:240px}.gift-box{width:128px;height:110px}
  .note-section{grid-template-columns:1fr;gap:22px}.note-card{margin:0 5px}.process-grid{grid-template-columns:1fr;gap:15px}.process-item{padding:17px 6px}.contact-section{grid-template-columns:1fr;gap:28px}.contact-copy h2{font-size:52px}.footer{padding:40px 24px 20px}.footer-main{grid-template-columns:1fr 1fr;gap:34px 20px}.footer-brand{grid-column:1/-1}.footer-bottom{flex-direction:column}
+ .cart-drawer{padding:16px 16px calc(16px + env(safe-area-inset-bottom));}
+ .drawer-head{padding-bottom:14px;flex-shrink:0}.drawer-head h2{font-size:27px;}
+ .cart-items{min-height:0;overscroll-behavior:contain;}
+ .drawer-foot{flex-shrink:0;padding-top:11px;}
+ .cart-total{margin-bottom:10px;padding:9px 11px;}
+ .pickup-fields{gap:9px;margin-bottom:11px;}
+ .pickup-fields label{gap:6px;font-size:11px;}
+ .pickup-fields input{box-sizing:border-box;height:44px;padding:0 12px;font-size:16px;}
+ .pickup-date-time{grid-template-columns:minmax(0,1fr);gap:9px;}
+ .drawer-foot .button-dark{min-height:46px;}
+ .order-confirm-dialog{width:calc(100vw - 32px);padding:30px 22px;border-radius:18px;}
+ .order-confirm-dialog h2{font-size:34px;}
+ .order-confirm-dialog > p:last-of-type{font-size:15px;}
+ .order-confirm-actions{flex-direction:column-reverse;gap:9px;margin-top:23px;}
+ .order-confirm-actions .button-outline,.order-confirm-actions .button-dark{width:100%;min-height:50px;}
 }
 @media(prefers-reduced-motion:reduce) {
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

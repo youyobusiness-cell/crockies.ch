@@ -56,12 +56,18 @@ function GiftDrawing({ palette }: { palette: string[] }) {
 function App() {
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartOpen, setCartOpen] = useState(false);
+  const [orderConfirmationOpen, setOrderConfirmationOpen] = useState(false);
+  const [customerFirstName, setCustomerFirstName] = useState('');
+  const [customerLastName, setCustomerLastName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [pickupLocation, setPickupLocation] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [pickupTime, setPickupTime] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const closeCartRef = useRef<HTMLButtonElement>(null);
+  const orderConfirmationButtonRef = useRef<HTMLButtonElement>(null);
+  const prepareOrderButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { try { localStorage.setItem('crockies-cart-v1', JSON.stringify(cart)); } catch { /* Browser storage can be unavailable; cart still works for this visit. */ } }, [cart]);
   useEffect(() => {
     const initialTargetId = window.location.hash.slice(1);
@@ -76,9 +82,14 @@ function App() {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusFrame = cartOpen ? window.requestAnimationFrame(() => closeCartRef.current?.focus()) : 0;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setCartOpen(false); setMenuOpen(false); return; }
+      const confirmation = document.getElementById('order-confirmation');
+      if (event.key === 'Escape') {
+        if (confirmation) confirmation.querySelector<HTMLButtonElement>('[data-dismiss-confirmation]')?.click();
+        else { setCartOpen(false); setMenuOpen(false); }
+        return;
+      }
       if (event.key !== 'Tab' || !cartOpen) return;
-      const dialog = document.getElementById('cart-dialog');
+      const dialog = confirmation ?? document.getElementById('cart-dialog');
       const focusable = dialog ? Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')) : [];
       if (!focusable.length) { event.preventDefault(); return; }
       const first = focusable[0];
@@ -93,6 +104,9 @@ function App() {
       if (cartOpen) previousFocus?.focus();
     };
   }, [cartOpen, menuOpen]);
+  useEffect(() => {
+    if (orderConfirmationOpen) window.requestAnimationFrame(() => orderConfirmationButtonRef.current?.focus());
+  }, [orderConfirmationOpen]);
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalInCents = cart.reduce((sum, line) => sum + priceInCents(PRODUCTS.find((product) => product.id === line.id)) * line.quantity, 0);
   const add = (id: string) => {
@@ -114,8 +128,16 @@ function App() {
     });
     const subject = encodeURIComponent('Demande de commande — Crockies');
     const formattedDate = pickupDate.split('-').reverse().join('.');
-    const body = encodeURIComponent(`Bonjour Crockies,\n\nJ’aimerais commander :\n\n${lines.join('\n')}\n\nTOTAL DES COOKIES : ${formatChf(totalInCents)}\n\nRÉCUPÉRATION SOUHAITÉE\nLieu de rendez-vous : ${pickupLocation}\nDate : ${formattedDate}\nHeure : ${pickupTime}\n\nMerci de me confirmer la commande ainsi que le lieu et le créneau de récupération.\n\nCordialement,\n`);
+    const body = encodeURIComponent(`Bonjour Crockies,\n\nPrénom : ${customerFirstName}\nNom : ${customerLastName}\nTéléphone : ${customerPhone}\n\nJ’aimerais commander :\n\n${lines.join('\n')}\n\nTOTAL DES COOKIES : ${formatChf(totalInCents)}\n\nRENDEZ-VOUS POUR RÉCUPÉRER LES COOKIES\nLieu souhaité : ${pickupLocation}\nDate : ${formattedDate}\nHeure : ${pickupTime}\n\nMerci de me confirmer la commande ainsi que le lieu et le créneau de récupération.\n\nCordialement,\n${customerFirstName} ${customerLastName}`);
     window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  };
+  const prepareOrder = () => {
+    setOrderConfirmationOpen(true);
+  };
+  const confirmOrder = () => { setOrderConfirmationOpen(false); mailto(); };
+  const dismissOrderConfirmation = () => {
+    setOrderConfirmationOpen(false);
+    window.requestAnimationFrame(() => prepareOrderButtonRef.current?.focus());
   };
   const closeMenu = () => setMenuOpen(false);
   const openCart = () => { closeMenu(); setCartOpen(true); };
@@ -178,7 +200,8 @@ function App() {
       <div className="footer-bottom"><span>© Crockies — mini-entreprise à Fribourg</span><span>Élaboré en Suisse · avec soin</span></div>
     </footer>
     {cartOpen && <><button className="drawer-backdrop" aria-label="Fermer le panier" onClick={() => setCartOpen(false)} /><aside className="cart-drawer" id="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div className="drawer-head"><h2 id="cart-title">Votre sélection <span style={{ color: '#9b5435' }}>({count})</span></h2><button className="icon-button" ref={closeCartRef} aria-label="Fermer le panier" onClick={() => setCartOpen(false)}><X size={18} /></button></div>
-      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? (product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />) : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small>{product.priceChf && <div className="cart-price">{product.priceChf} CHF / pièce · {formatChf(priceInCents(product) * line.quantity)} au total</div>}<div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><div className="cart-total"><span>Total des cookies</span><strong>{formatChf(totalInCents)}</strong></div><div className="pickup-fields"><label>Lieu de rendez-vous<input type="text" value={pickupLocation} onChange={(event) => setPickupLocation(event.target.value)} placeholder="Ex. Fribourg, gare" required /></label><div className="pickup-date-time"><label>Date de récupération<input type="date" value={pickupDate} onChange={(event) => setPickupDate(event.target.value)} required /></label><label>Heure<input type="time" value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} required /></label></div></div><button className="button-dark" type="button" disabled={!pickupLocation.trim() || !pickupDate || !pickupTime} onClick={mailto}>Préparer ma demande <ArrowRight size={15} /></button></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette de cookie qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
+      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? (product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />) : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small>{product.priceChf && <div className="cart-price">{product.priceChf} CHF / pièce · {formatChf(priceInCents(product) * line.quantity)} au total</div>}<div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><div className="cart-total"><span>Total des cookies</span><strong>{formatChf(totalInCents)}</strong></div><div className="pickup-fields"><div className="customer-name-fields"><label>Prénom<input type="text" autoComplete="given-name" value={customerFirstName} onChange={(event) => setCustomerFirstName(event.target.value)} required /></label><label>Nom<input type="text" autoComplete="family-name" value={customerLastName} onChange={(event) => setCustomerLastName(event.target.value)} required /></label></div><label>Numéro de téléphone<input type="tel" inputMode="tel" autoComplete="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Ex. 079 123 45 67" required /></label><label>Lieu de rendez-vous pour récupérer les cookies<input type="text" value={pickupLocation} onChange={(event) => setPickupLocation(event.target.value)} placeholder="Ex. Fribourg, gare" required /></label><div className="pickup-date-time"><label>Date de récupération<input type="date" value={pickupDate} onChange={(event) => setPickupDate(event.target.value)} required /></label><label>Heure de récupération<input type="time" value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} required /></label></div></div><button ref={prepareOrderButtonRef} className="button-dark" type="button" disabled={!customerFirstName.trim() || !customerLastName.trim() || !customerPhone.trim() || !pickupLocation.trim() || !pickupDate || !pickupTime} onClick={prepareOrder}>Préparer ma commande <ArrowRight size={15} /></button></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette de cookie qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
+    {orderConfirmationOpen && <><button className="order-confirm-backdrop" aria-label="Fermer le message" data-dismiss-confirmation onClick={dismissOrderConfirmation} /><section className="order-confirm-dialog" id="order-confirmation" role="alertdialog" aria-modal="true" aria-labelledby="order-confirm-title" aria-describedby="order-confirm-message"><span className="order-confirm-mark" aria-hidden="true">!</span><p className="eyebrow">Avant de préparer la commande</p><h2 id="order-confirm-title">En cas d’empêchement</h2><p id="order-confirm-message">Veuillez, s’il vous plaît, nous prévenir au moins une semaine à l’avance en cas d’empêchement.</p><div className="order-confirm-actions"><button type="button" className="button-outline" data-dismiss-confirmation onClick={dismissOrderConfirmation}>Retour</button><button ref={orderConfirmationButtonRef} type="button" className="button-dark" onClick={confirmOrder}>OK, ouvrir ma messagerie <ArrowRight size={16} /></button></div></section></>}
   </div>;
 }
 
