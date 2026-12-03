@@ -13,6 +13,8 @@ const PRODUCTS: Product[] = [
   { id: 'boite-bonheur', name: 'La Boîte à Bonheur', kind: 'gift', description: 'Une attention à offrir, à partager, ou à garder juste un peu.', palette: ['#849575', '#f1d9b6', '#849575'] },
 ];
 const EMAIL = 'contact.crockies@gmail.com';
+const priceInCents = (product?: Product) => product?.priceChf ? Math.round(Number(product.priceChf.replace(',', '.')) * 100) : 0;
+const formatChf = (amountInCents: number) => `${new Intl.NumberFormat('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amountInCents / 100)} CHF`;
 const SOCIALS = [
   { name: 'Instagram', href: 'https://www.instagram.com/crockies.officiel/' },
   { name: 'TikTok', href: 'https://www.tiktok.com/@crockies.officiel' },
@@ -26,7 +28,7 @@ function readCart(): CartLine[] {
     return stored.filter((line): line is CartLine => {
       if (typeof line !== 'object' || line === null) return false;
       const value = line as Record<string, unknown>;
-      return PRODUCTS.some((product) => product.id === value.id)
+      return PRODUCTS.some((product) => product.id === value.id && product.kind === 'cookie')
         && Number.isInteger(value.quantity)
         && Number(value.quantity) > 0
         && Number(value.quantity) <= 99;
@@ -54,6 +56,9 @@ function GiftDrawing({ palette }: { palette: string[] }) {
 function App() {
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartOpen, setCartOpen] = useState(false);
+  const [pickupLocation, setPickupLocation] = useState('');
+  const [pickupDate, setPickupDate] = useState('');
+  const [pickupTime, setPickupTime] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const closeCartRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +94,9 @@ function App() {
     };
   }, [cartOpen, menuOpen]);
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalInCents = cart.reduce((sum, line) => sum + priceInCents(PRODUCTS.find((product) => product.id === line.id)) * line.quantity, 0);
   const add = (id: string) => {
+    if (PRODUCTS.find((product) => product.id === id)?.kind !== 'cookie') return;
     setCart((current) => current.some((line) => line.id === id)
       ? current.map((line) => line.id === id ? { ...line, quantity: Math.min(line.quantity + 1, 99) } : line)
       : [...current, { id, quantity: 1 }]);
@@ -102,10 +109,12 @@ function App() {
   const mailto = () => {
     const lines = cart.map((line) => {
       const product = PRODUCTS.find((item) => item.id === line.id);
-      return `${line.quantity} × ${product?.name ?? line.id}${product?.priceChf ? ` (${product.priceChf} CHF / pièce)` : ''}`;
+      const lineTotal = priceInCents(product) * line.quantity;
+      return `• ${line.quantity} × ${product?.name ?? line.id} — ${product?.priceChf ?? 'Prix à confirmer'} CHF / pièce — sous-total : ${formatChf(lineTotal)}`;
     });
     const subject = encodeURIComponent('Demande de commande — Crockies');
-    const body = encodeURIComponent(`Bonjour Crockies,\n\nJ’aimerais me renseigner sur la disponibilité et les prix pour :\n\n${lines.join('\n')}\n\nMerci de me confirmer les détails par retour d’e-mail.\n\n`);
+    const formattedDate = pickupDate.split('-').reverse().join('.');
+    const body = encodeURIComponent(`Bonjour Crockies,\n\nJ’aimerais commander :\n\n${lines.join('\n')}\n\nTOTAL DES COOKIES : ${formatChf(totalInCents)}\n\nRÉCUPÉRATION SOUHAITÉE\nLieu de rendez-vous : ${pickupLocation}\nDate : ${formattedDate}\nHeure : ${pickupTime}\n\nMerci de me confirmer la commande ainsi que le lieu et le créneau de récupération.\n\nCordialement,\n`);
     window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
   };
   const closeMenu = () => setMenuOpen(false);
@@ -146,9 +155,9 @@ function App() {
         </article>)}</div>
       </section>
       <section className="section gift-section" id="cadeaux">
-        <div className="section-head"><div className="section-heading"><div className="eyebrow" style={{ color: '#e6ad78' }}>03 — Le meilleure des cadeaux</div><h2>Pour vous ou<br /><em>comme cadeau.</em></h2></div><p className="section-intro">Un coffret à offrir, à choisir selon l’occasion.</p></div>
+        <div className="section-head"><div className="section-heading"><div className="eyebrow" style={{ color: '#e6ad78' }}>03 — Le meilleure des cadeaux</div><h2>Pour vous ou<br /><em>comme cadeau.</em></h2></div><p className="section-intro">Nos coffrets cadeaux arrivent bientôt.</p></div>
         <div className="gift-grid">{PRODUCTS.filter((product) => product.kind === 'gift').map((product) => <article className="gift-card" key={product.id} data-testid={`card-product-${product.id}`}>
-          <div className="gift-art"><GiftDrawing palette={product.palette} /><span className="gift-seal">avec<br />soin</span></div><div className="gift-info"><h3>{product.name}</h3><small>Coffret cadeau</small><p>{product.description}</p><button className="gift-add" onClick={() => add(product.id)} data-testid={`button-add-${product.id}`}>{added === product.id ? 'Ajouté à votre demande' : 'Ajouter à ma demande'}</button></div>
+          <div className="gift-art"><GiftDrawing palette={product.palette} /><span className="gift-seal">avec<br />soin</span></div><div className="gift-info"><h3>{product.name}</h3><small>Coffret cadeau</small><p>{product.description}</p><div className="gift-coming-soon" role="status">Bientôt disponible</div></div>
         </article>)}</div>
       </section>
       <section className="section note-section">
@@ -157,7 +166,7 @@ function App() {
       </section>
       <section className="section process-section">
         <div className="section-head"><div className="section-heading"><div className="eyebrow">05 — En toute simplicité</div><h2>Une demande,<br /><em>pas un paiement.</em></h2></div><p className="section-intro">Le panier vous aide à préparer votre message. C’est Crockies qui vous répondra pour la suite.</p></div>
-        <div className="process-grid"><div className="process-item"><b>01</b><h3>Composez votre sélection</h3><p>Ajoutez les recettes et coffrets qui vous intéressent à votre panier. Celui-ci reste dans votre navigateur.</p></div><div className="process-item"><b>02</b><h3>Préparez un e-mail</h3><p>Le bouton de demande ouvre un brouillon prérempli avec votre sélection, adressé à Crockies.</p></div><div className="process-item"><b>03</b><h3>Nous vous répondons</h3><p>Envoyez vous-même l’e-mail. Prix et disponibilités seront confirmés par Crockies en réponse.</p></div></div>
+        <div className="process-grid"><div className="process-item"><b>01</b><h3>Composez votre sélection</h3><p>Ajoutez les recettes de cookies disponibles à votre panier. Les coffrets cadeaux arriveront bientôt.</p></div><div className="process-item"><b>02</b><h3>Préparez un e-mail</h3><p>Le brouillon contient les quantités, les sous-totaux, le total et votre proposition de lieu et de créneau pour récupérer vos cookies.</p></div><div className="process-item"><b>03</b><h3>Nous vous répondons</h3><p>Envoyez vous-même l’e-mail. Crockies vous confirme la commande et le rendez-vous par retour d’e-mail.</p></div></div>
       </section>
       <section className="section contact-section" id="contact">
         <div className="contact-copy"><div className="eyebrow">06 — Parlons cookies</div><h2>Une question,<br /><em>une envie.</em></h2><p>Pour une demande de coffret, une question sur les recettes ou simplement pour nous écrire, contactez-nous directement.</p><a className="button-outline" href={`mailto:${EMAIL}`}>Écrire à Crockies <ArrowRight size={15} /></a></div>
@@ -169,7 +178,7 @@ function App() {
       <div className="footer-bottom"><span>© Crockies — mini-entreprise à Fribourg</span><span>Élaboré en Suisse · avec soin</span></div>
     </footer>
     {cartOpen && <><button className="drawer-backdrop" aria-label="Fermer le panier" onClick={() => setCartOpen(false)} /><aside className="cart-drawer" id="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div className="drawer-head"><h2 id="cart-title">Votre sélection <span style={{ color: '#9b5435' }}>({count})</span></h2><button className="icon-button" ref={closeCartRef} aria-label="Fermer le panier" onClick={() => setCartOpen(false)}><X size={18} /></button></div>
-      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? (product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />) : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small>{product.priceChf && <div className="cart-price">{product.priceChf} CHF / pièce</div>}<div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><a className="button-dark" href={`mailto:${EMAIL}`} onClick={(event) => { event.preventDefault(); mailto(); }}>Préparer ma demande <ArrowRight size={15} /></a></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette ou un coffret qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
+      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? (product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />) : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small>{product.priceChf && <div className="cart-price">{product.priceChf} CHF / pièce · {formatChf(priceInCents(product) * line.quantity)} au total</div>}<div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><div className="cart-total"><span>Total des cookies</span><strong>{formatChf(totalInCents)}</strong></div><div className="pickup-fields"><label>Lieu de rendez-vous<input type="text" value={pickupLocation} onChange={(event) => setPickupLocation(event.target.value)} placeholder="Ex. Fribourg, gare" required /></label><div className="pickup-date-time"><label>Date de récupération<input type="date" value={pickupDate} onChange={(event) => setPickupDate(event.target.value)} required /></label><label>Heure<input type="time" value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} required /></label></div></div><button className="button-dark" type="button" disabled={!pickupLocation.trim() || !pickupDate || !pickupTime} onClick={mailto}>Préparer ma demande <ArrowRight size={15} /></button></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette de cookie qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
   </div>;
 }
 
