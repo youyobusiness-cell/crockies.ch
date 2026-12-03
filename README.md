@@ -51,12 +51,6 @@ Le panier est conservé dans le navigateur avec `localStorage`. Par défaut, le 
 
 Les pages légales sont servies depuis `public/legal/` et liées dans la colonne « Légal » du pied de page.
 
-## Préparation Stripe
-
-Le checkout Stripe n’est pas activé. Le parcours e-mail reste utilisé tant que `VITE_STRIPE_ENABLED` n’est pas défini à `true`. Le point d’entrée préparé appelle `/api/checkout/session`, mais cette API serveur doit encore être développée et déployée avant tout paiement.
-
-Les variables de navigateur sont documentées dans `.env.example`. Pour un développement local, créez `.env.local` à partir de ce fichier. Les secrets Stripe (`sk_...` et `whsec_...`) doivent uniquement être configurés dans l’environnement du serveur et ne doivent jamais être ajoutés au dépôt ni à une variable `VITE_`.
-
 ## Sécurité des fichiers locaux
 
-`.gitignore` exclut les dépendances installées, les fichiers générés et les fichiers `.env` locaux. Seul `.env.example` est destiné au dépôt; il ne contient aucune clé réelle.
+`.gitignore` exclut les dépendances installées, les fichiers générés et les fichiers `.env` locaux.

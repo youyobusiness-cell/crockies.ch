@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Check, Cookie, Instagram, Menu, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { createStripeCheckoutSession, stripeCheckoutEnabled } from './lib/stripe';
 
-type Product = { id: string; name: string; kind: 'cookie' | 'gift'; description: string; palette: string[] };
+type Product = { id: string; name: string; kind: 'cookie' | 'gift'; description: string; palette: string[]; priceChf?: string; image?: string };
 type CartLine = { id: string; quantity: number };
 const PRODUCTS: Product[] = [
-  { id: 'Chocolat-basique', name: 'Chocolat', kind: 'cookie', description: 'Le classique, celui qui ne déçoit jamais.', palette: ['#d79b5b', '#6c351d', '#9e522e'] },
-  { id: 'Frambois-chocolat-blanc', name: 'Framboise et chocolat blanc', kind: 'cookie', description: 'Pour ceux qui aiment être surpris.', palette: ['#70402c', '#321910', '#a55d36'] },
-  { id: 'Pistache-chocolat-blanc', name: 'Pistache et chocolat blanc', kind: 'cookie', description: 'Le goût qui a du caractère.', palette: ['#d9b873', '#79502d', '#a8773e'] },
+  { id: 'Chocolat-basique', name: 'Chocolat noir', kind: 'cookie', description: 'Le classique, celui qui ne déçoit jamais.', palette: ['#d79b5b', '#6c351d', '#9e522e'], priceChf: '4,50', image: 'assets/cookies/chocolat-noir.jpg' },
+  { id: 'Frambois-chocolat-blanc', name: 'Framboise et chocolat blanc', kind: 'cookie', description: 'Pour ceux qui aiment être surpris.', palette: ['#70402c', '#321910', '#a55d36'], priceChf: '4,50', image: 'assets/cookies/framboise-chocolat-blanc.jpg' },
+  { id: 'Pistache-chocolat-blanc', name: 'Pistache et chocolat blanc', kind: 'cookie', description: 'Le goût qui a du caractère.', palette: ['#d9b873', '#79502d', '#a8773e'], priceChf: '4,50', image: 'assets/cookies/pistache-chocolat-blanc.jpg' },
+  { id: 'cacahuete-chocolat-noir', name: 'Cacahuète et chocolat noir', kind: 'cookie', description: 'La douceur de la cacahuète rencontre l’intensité du chocolat noir.', palette: ['#d9b873', '#321910', '#8e492e'], priceChf: '4,50', image: 'assets/cookies/cacahuete-chocolat-noir.jpg' },
   { id: 'petite-attention', name: 'La Petite Attention', kind: 'gift', description: 'Un petit geste qui arrive avec le sourire. Le plaisir de partager.', palette: ['#c78852', '#f1d9b6', '#ad6c48'] },
   { id: 'grand-moment', name: 'Le Grand Moment', kind: 'gift', description: 'Pour les grandes tablées et les souvenirs qui méritent leur boîte.', palette: ['#6b3526', '#f1d9b6', '#6b3526'] },
   { id: 'boite-bonheur', name: 'La Boîte à Bonheur', kind: 'gift', description: 'Une attention à offrir, à partager, ou à garder juste un peu.', palette: ['#849575', '#f1d9b6', '#849575'] },
@@ -16,7 +16,6 @@ const EMAIL = 'contact.crockies@gmail.com';
 const SOCIALS = [
   { name: 'Instagram', href: 'https://www.instagram.com/crockies.officiel/' },
   { name: 'TikTok', href: 'https://www.tiktok.com/@crockies.officiel' },
-  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61594312695276&locale=fr_FR' },
 ];
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 
@@ -101,20 +100,13 @@ function App() {
     .filter((line) => line.quantity > 0));
   const remove = (id: string) => setCart((current) => current.filter((line) => line.id !== id));
   const mailto = () => {
-    const lines = cart.map((line) => `${line.quantity} × ${PRODUCTS.find((product) => product.id === line.id)?.name ?? line.id}`);
+    const lines = cart.map((line) => {
+      const product = PRODUCTS.find((item) => item.id === line.id);
+      return `${line.quantity} × ${product?.name ?? line.id}${product?.priceChf ? ` (${product.priceChf} CHF / pièce)` : ''}`;
+    });
     const subject = encodeURIComponent('Demande de commande — Crockies');
     const body = encodeURIComponent(`Bonjour Crockies,\n\nJ’aimerais me renseigner sur la disponibilité et les prix pour :\n\n${lines.join('\n')}\n\nMerci de me confirmer les détails par retour d’e-mail.\n\n`);
     window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-  };
-  const submitOrderRequest = async () => {
-    if (!stripeCheckoutEnabled) { mailto(); return; }
-    try {
-      const { url } = await createStripeCheckoutSession(cart);
-      window.location.assign(url);
-    } catch (error) {
-      console.error('Impossible de démarrer le paiement Stripe.', error);
-      window.alert('Le paiement en ligne est momentanément indisponible. Veuillez réessayer ou nous contacter par e-mail.');
-    }
   };
   const closeMenu = () => setMenuOpen(false);
   const openCart = () => { closeMenu(); setCartOpen(true); };
@@ -148,9 +140,9 @@ function App() {
         <div className="story-points"><div className="story-point"><strong>01</strong><span>Des recettes qui suivent les saisons et les occasions.</span></div><div className="story-point"><strong>02</strong><span>Des cookies élaborés en Suisse avec un partenaire spécialiste.</span></div></div>
       </section>
       <section className="section products-section" id="cookies">
-        <div className="section-head"><div className="section-heading"><div className="eyebrow">02 — À découvrir</div><h2>Choisissez votre<br /><em>caractère.</em></h2></div><p className="section-intro">Trois recettes à découvrir, chacune avec sa personnalité.</p></div>
+        <div className="section-head"><div className="section-heading"><div className="eyebrow">02 — À découvrir</div><h2>Choisissez votre<br /><em>caractère.</em></h2></div><p className="section-intro">Quatre recettes à découvrir, chacune avec sa personnalité.</p></div>
         <div className="product-grid">{PRODUCTS.filter((product) => product.kind === 'cookie').map((product) => <article className="product-card" key={product.id} data-testid={`card-product-${product.id}`}>
-          <div className="cookie-plate"><CookieDrawing palette={product.palette} label={product.name} /></div><div className="product-info"><h3>{product.name}</h3><p>{product.description}</p><button className="card-add" onClick={() => add(product.id)} data-testid={`button-add-${product.id}`}>{added === product.id ? <><Check size={14} /> Ajouté au panier</> : 'Ajouter à ma demande'}</button></div>
+          <div className="cookie-plate">{product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />}</div><div className="product-info"><h3>{product.name}</h3><p>{product.description}</p>{product.priceChf && <div className="product-price" aria-label={`${product.priceChf} CHF la pièce`}><strong>{product.priceChf}</strong><span>CHF</span><small>la pièce</small></div>}<button className="card-add" onClick={() => add(product.id)} data-testid={`button-add-${product.id}`}>{added === product.id ? <><Check size={14} /> Ajouté au panier</> : 'Ajouter à ma demande'}</button></div>
         </article>)}</div>
       </section>
       <section className="section gift-section" id="cadeaux">
@@ -173,11 +165,11 @@ function App() {
       </section>
     </main>
     <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a href="#accueil" aria-label="Retour à l’accueil Crockies"><img src={asset('assets/crockies-logo-footer.png')} alt="Crockies" width="190" height="61" /></a><p>Des recettes imaginées avec soin à Fribourg. Des petits plaisirs à partager, élaborés en Suisse.</p><div className="social-links">{SOCIALS.map((social) => <a href={social.href} key={social.name} target="_blank" rel="noopener noreferrer" aria-label={`Crockies sur ${social.name}`} data-testid={`link-social-${social.name.toLowerCase()}`}>{social.name === 'Instagram' ? <Instagram size={15} /> : social.name === 'TikTok' ? <span style={{ fontWeight: 700, fontSize: 11 }}>tk</span> : <span style={{ fontWeight: 700, fontSize: 14 }}>f</span>}</a>)}</div></div><div className="footer-links"><h4>Découvrir</h4><a href="#histoire">Notre histoire</a><a href="#cookies">Les cookies</a><a href="#cadeaux">Les coffrets</a></div><div className="footer-links"><h4>Nous écrire</h4><a href={`mailto:${EMAIL}`}>{EMAIL}</a><span style={{ color: '#d6c0b0', fontSize: 11, lineHeight: 1.7 }}>Route du Château 14<br />1772 Nierlet-les-Bois, Suisse</span></div><div className="footer-links"><h4>Légal</h4><a href={asset('legal/mentions-legales.html')}>Mentions légales</a><a href={asset('legal/cgv.html')}>CGV</a><a href={asset('legal/confidentialite.html')}>Confidentialité</a><a href={asset('legal/cookies.html')}>Cookies</a><a href={asset('legal/remboursements.html')}>Remboursements</a><a href={asset('legal/conditions-utilisation.html')}>Conditions d'utilisation</a></div></div>
+        <div className="footer-main"><div className="footer-brand"><a href="#accueil" aria-label="Retour à l’accueil Crockies"><img src={asset('assets/crockies-logo-footer.png')} alt="Crockies" width="190" height="61" /></a><p>Des recettes imaginées avec soin à Fribourg. Des petits plaisirs à partager, élaborés en Suisse.</p><div className="social-links">{SOCIALS.map((social) => <a href={social.href} key={social.name} target="_blank" rel="noopener noreferrer" aria-label={`Crockies sur ${social.name}`} data-testid={`link-social-${social.name.toLowerCase()}`}>{social.name === 'Instagram' ? <Instagram size={15} /> : social.name === 'TikTok' ? <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.4v13.67a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 1 1 2.9-2.9c0-.23-.03-.46-.08-.68v-3.47a6.3 6.3 0 0 0-2.82-.67A6.32 6.32 0 1 0 15.82 17V9.98a8.16 8.16 0 0 0 4.77 1.54V8.12a4.85 4.85 0 0 1-1-.1Z" /></svg> : <span style={{ fontWeight: 700, fontSize: 14 }}>f</span>}</a>)}</div></div><div className="footer-links"><h4>Découvrir</h4><a href="#histoire">Notre histoire</a><a href="#cookies">Les cookies</a><a href="#cadeaux">Les coffrets</a></div><div className="footer-links"><h4>Nous écrire</h4><a href={`mailto:${EMAIL}`}>{EMAIL}</a><span style={{ color: '#d6c0b0', fontSize: 11, lineHeight: 1.7 }}>Route du Château 14<br />1772 Nierlet-les-Bois, Suisse</span></div><div className="footer-links"><h4>Légal</h4><a href={asset('legal/mentions-legales.html')}>Mentions légales</a><a href={asset('legal/cgv.html')}>CGV</a><a href={asset('legal/confidentialite.html')}>Confidentialité</a><a href={asset('legal/cookies.html')}>Cookies</a><a href={asset('legal/remboursements.html')}>Remboursements</a><a href={asset('legal/conditions-utilisation.html')}>Conditions d'utilisation</a></div></div>
       <div className="footer-bottom"><span>© Crockies — mini-entreprise à Fribourg</span><span>Élaboré en Suisse · avec soin</span></div>
     </footer>
     {cartOpen && <><button className="drawer-backdrop" aria-label="Fermer le panier" onClick={() => setCartOpen(false)} /><aside className="cart-drawer" id="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div className="drawer-head"><h2 id="cart-title">Votre sélection <span style={{ color: '#9b5435' }}>({count})</span></h2><button className="icon-button" ref={closeCartRef} aria-label="Fermer le panier" onClick={() => setCartOpen(false)}><X size={18} /></button></div>
-      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? <CookieDrawing palette={product.palette} label={product.name} /> : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small><div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><a className="button-dark" href={stripeCheckoutEnabled ? '#paiement' : `mailto:${EMAIL}`} onClick={(event) => { event.preventDefault(); void submitOrderRequest(); }}>{stripeCheckoutEnabled ? 'Payer ma commande' : 'Préparer ma demande'} <ArrowRight size={15} /></a><p>{stripeCheckoutEnabled ? 'Vous allez être redirigé vers le paiement sécurisé Stripe.' : 'Le bouton ouvre un brouillon d’e-mail avec votre sélection. Vous devrez l’envoyer vous-même. Aucun paiement en ligne, rien n’est réservé ni confirmé avant la réponse de Crockies. Prix et disponibilités confirmés par e-mail.'}</p></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette ou un coffret qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
+      {cart.length ? <><div className="cart-items">{cart.map((line) => { const product = PRODUCTS.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-row" key={line.id} data-testid={`cart-line-${line.id}`}><div className="cart-mini">{product.kind === 'cookie' ? (product.image ? <img className="cookie-photo" src={asset(product.image)} alt={product.name} /> : <CookieDrawing palette={product.palette} label={product.name} />) : <GiftDrawing palette={product.palette} />}</div><div><h3>{product.name}</h3><small>{product.kind === 'gift' ? 'Coffret cadeau' : 'Recette de cookie'}</small>{product.priceChf && <div className="cart-price">{product.priceChf} CHF / pièce</div>}<div className="qty-control"><button aria-label={`Diminuer ${product.name}`} onClick={() => changeQuantity(line.id, -1)}><Minus size={12} /></button><span aria-label={`Quantité ${line.quantity}`}>{line.quantity}</span><button aria-label={`Augmenter ${product.name}`} onClick={() => changeQuantity(line.id, 1)}><Plus size={12} /></button><button className="remove-button" aria-label={`Retirer ${product.name} du panier`} onClick={() => remove(line.id)}><Trash2 size={12} /> Retirer</button></div></div></div>; })}</div><div className="drawer-foot"><a className="button-dark" href={`mailto:${EMAIL}`} onClick={(event) => { event.preventDefault(); mailto(); }}>Préparer ma demande <ArrowRight size={15} /></a></div></> : <div className="empty-cart"><div><Cookie size={30} strokeWidth={1.3} color="#9b5435" /><h3>Un panier tout doux.</h3><p>Votre sélection est vide pour le moment. Choisissez une recette ou un coffret qui vous plaît.</p><a className="button-dark" href="#cookies" onClick={() => setCartOpen(false)}>Découvrir les recettes <ArrowRight size={14} /></a></div></div>}</aside></>}
   </div>;
 }
 
