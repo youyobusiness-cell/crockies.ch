@@ -53,6 +53,8 @@ Total indicatif : {{order_total}}
 Lieu souhaité : {{pickup_location}}
 Date et heure souhaitées : {{pickup_date}} à {{pickup_time}}
 
+{{cancellation_notice}}
+
 Cet e-mail confirme la réception de votre demande, pas la disponibilité des produits ni le rendez-vous. L'équipe Crockies vous répondra pour confirmer la date et l'heure de retrait.
 
 Merci,

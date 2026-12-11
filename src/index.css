@@ -489,6 +489,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .pickup-fields input {width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid #ddcbb8;border-radius:8px;background:#fffaf2;color:#3a1b12;font:12px var(--app-font-sans);}
 .pickup-fields input:focus {outline:2px solid #9b5435;outline-offset:1px;}
 .pickup-date-time {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.pickup-fields .cancellation-notice {margin:2px 0 0;padding:11px 12px;border-left:3px solid #9b5435;border-radius:0 8px 8px 0;background:#eddfce;color:#3a1b12;font-size:12px;line-height:1.55;}
 .drawer-foot .button-dark:disabled {background:#baa99c;color:#f5f0e5;cursor:not-allowed;box-shadow:none;}
 .order-confirm-backdrop {position:fixed;inset:0;z-index:50;border:0;background:#1b0d09b8;}
 .order-confirm-dialog {position:fixed;z-index:51;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 40px));max-height:90dvh;overflow:auto;padding:clamp(28px,5vw,48px);border:1px solid #ddcbb8;border-radius:20px;background:#f5f0e5;color:#3a1b12;text-align:center;box-shadow:0 24px 80px #1b0d0940;}
