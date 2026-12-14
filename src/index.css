@@ -450,11 +450,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .social-links a:hover {background:#714333;}
 .footer-bottom {border-top:1px solid #765546;padding-top:18px;display:flex;justify-content:space-between;gap:20px;color:#bca697;font-size:9px;letter-spacing:.08em;}
 .drawer-backdrop {position:fixed;inset:0;background:#1b0d09a8;z-index:40;animation:fade .2s both;}
-.cart-drawer {position:fixed;z-index:41;right:0;top:0;height:100dvh;width:min(560px,100%);background:#f5f0e5;padding:27px;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:pan-y;box-shadow:-15px 0 50px #1b0d0920;animation:slideIn .28s both;}
+.cart-drawer {position:fixed;z-index:41;right:0;top:0;height:100dvh;width:min(560px,100%);box-sizing:border-box;overflow:hidden;background:#f5f0e5;padding:27px;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:pan-y;box-shadow:-15px 0 50px #1b0d0920;animation:slideIn .28s both;}
 .drawer-head {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddcbb8;padding-bottom:20px;}
 .drawer-head h2 {font:500 32px var(--app-font-serif);margin:0;}
 .icon-button {width:40px;height:40px;border:1px solid #3a1b1240;border-radius:50%;background:transparent;color:#3a1b12;display:grid;place-items:center;cursor:pointer;}
-.cart-items {overflow:auto;flex:1 1 58%;min-height:220px;padding:8px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.cart-items {min-height:0;flex:1 1 0%;overflow-y:auto;overflow-x:hidden;padding:8px 0;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
 .cart-row {display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center;border-bottom:1px solid #e1d3c4;padding:18px 0;}
 .cart-mini {height:58px;border-radius:9px;background:#eddfce;display:grid;place-items:center;position:relative;overflow:hidden;}
 .cart-mini .cookie-illustration {width:48px;height:48px;}
@@ -478,7 +478,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .empty-cart {flex:1;display:grid;place-items:center;text-align:center;padding:40px 20px;}
 .empty-cart h3 {font:500 29px var(--app-font-serif);margin:15px 0 8px;}
 .empty-cart p {font-size:12px;color:#6b594d;line-height:1.7;max-width:250px;}
-.drawer-foot {min-height:0;max-height:52dvh;overflow-y:auto;flex:0 1 auto;border-top:1px solid #ddcbb8;padding-top:14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.drawer-foot {box-sizing:border-box;min-height:0;height:45dvh;max-height:45dvh;overflow-y:auto;overflow-x:hidden;flex:0 0 45dvh;border-top:1px solid #ddcbb8;padding-top:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
 .drawer-foot p {font-size:10px;line-height:1.7;color:#6b594d;margin:12px 0;}
 .drawer-foot .button-dark {width:100%;}
 .cart-total {display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding:10px 12px;border-radius:10px;background:#eddfce;color:#3a1b12;font-size:12px;}
@@ -524,8 +524,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
  .note-section{grid-template-columns:1fr;gap:22px}.note-card{margin:0 5px}.process-grid{grid-template-columns:1fr;gap:15px}.process-item{padding:17px 6px}.contact-section{grid-template-columns:1fr;gap:28px}.contact-copy h2{font-size:52px}.footer{padding:40px 24px 20px}.footer-main{grid-template-columns:1fr 1fr;gap:34px 20px}.footer-brand{grid-column:1/-1}.footer-bottom{flex-direction:column}
  .cart-drawer{padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;}
  .drawer-head{padding-bottom:14px;flex-shrink:0}.drawer-head h2{font-size:27px;}
- .cart-items{min-height:150px;flex:1 1 56%;overscroll-behavior:contain;}
- .drawer-foot{max-height:48dvh;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-top:11px;}
+ .cart-items{min-height:0;flex:1 1 0%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;}
+ .drawer-foot{height:44dvh;max-height:44dvh;flex:0 0 44dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;padding-top:11px;}
  .cart-total{margin-bottom:10px;padding:9px 11px;}
  .pickup-fields{gap:9px;margin-bottom:11px;}
  .pickup-fields label{gap:6px;font-size:11px;}
