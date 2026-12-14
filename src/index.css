@@ -479,18 +479,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .empty-cart h3 {font:500 29px var(--app-font-serif);margin:15px 0 8px;}
 .empty-cart p {font-size:12px;color:#6b594d;line-height:1.7;max-width:250px;}
 .drawer-foot {box-sizing:border-box;min-height:0;height:45dvh;max-height:45dvh;overflow-y:auto;overflow-x:hidden;flex:0 0 45dvh;border-top:1px solid #ddcbb8;padding-top:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
-.drawer-foot p {font-size:10px;line-height:1.7;color:#6b594d;margin:12px 0;}
+.drawer-foot p {font-size:12px;line-height:1.6;color:#6b594d;margin:12px 0;}
 .drawer-foot .button-dark {width:100%;}
 .cart-total {display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding:10px 12px;border-radius:10px;background:#eddfce;color:#3a1b12;font-size:12px;}
 .cart-total strong {font:600 21px var(--app-font-serif);color:#8e492e;}
 .pickup-fields {display:grid;gap:10px;margin-bottom:13px;}
-.pickup-fields .form-intro {margin:0 0 2px;color:#3a1b12;font-size:12px;line-height:1.55;}
+.pickup-fields .form-intro {margin:0 0 3px;color:#3a1b12;font-size:14px;line-height:1.55;}
 .customer-name-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.pickup-fields label {display:grid;gap:5px;color:#6b594d;font-size:10px;font-weight:600;}
-.pickup-fields input {width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid #ddcbb8;border-radius:8px;background:#fffaf2;color:#3a1b12;font:12px var(--app-font-sans);}
+.pickup-fields label {display:grid;gap:6px;color:#6b594d;font-size:12px;font-weight:600;}
+.pickup-fields input {width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid #ddcbb8;border-radius:8px;background:#fffaf2;color:#3a1b12;font:14px var(--app-font-sans);}
 .pickup-fields input:focus {outline:2px solid #9b5435;outline-offset:1px;}
 .pickup-date-time {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.pickup-fields .cancellation-notice {margin:2px 0 0;padding:11px 12px;border-left:3px solid #9b5435;border-radius:0 8px 8px 0;background:#eddfce;color:#3a1b12;font-size:12px;line-height:1.55;}
+.pickup-fields .cancellation-notice {margin:2px 0 0;padding:12px 14px;border-left:3px solid #9b5435;border-radius:0 8px 8px 0;background:#eddfce;color:#3a1b12;font-size:13px;line-height:1.55;}
 .drawer-foot .button-dark:disabled {background:#baa99c;color:#f5f0e5;cursor:not-allowed;box-shadow:none;}
 .order-confirm-backdrop {position:fixed;inset:0;z-index:50;border:0;background:#1b0d09b8;}
 .order-confirm-dialog {position:fixed;z-index:51;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 40px));max-height:90dvh;overflow:auto;padding:clamp(28px,5vw,48px);border:1px solid #ddcbb8;border-radius:20px;background:#f5f0e5;color:#3a1b12;text-align:center;box-shadow:0 24px 80px #1b0d0940;}
@@ -528,7 +528,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
  .drawer-foot{height:44dvh;max-height:44dvh;flex:0 0 44dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;padding-top:11px;}
  .cart-total{margin-bottom:10px;padding:9px 11px;}
  .pickup-fields{gap:9px;margin-bottom:11px;}
- .pickup-fields label{gap:6px;font-size:11px;}
+ .pickup-fields label{gap:7px;font-size:13px;}
  .pickup-fields input{box-sizing:border-box;height:44px;padding:0 12px;font-size:16px;}
  .pickup-date-time{grid-template-columns:minmax(0,1fr);gap:9px;}
  .drawer-foot .button-dark{min-height:46px;}
