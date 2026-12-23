@@ -377,6 +377,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .product-card:hover .cookie-photo { transform:none; }
 .product-info { padding:17px 8px 0; }
 .product-info h3 { font:500 25px var(--app-font-serif);letter-spacing:-.02em;margin:0 0 8px; }
+.stock-badge {display:inline-flex;align-items:center;margin:0 0 10px;padding:5px 10px;border:1px solid #9b543555;border-radius:999px;background:#f1e3d5;color:#7a3927;font-size:11px;font-weight:700;letter-spacing:.02em;}
 .product-info p { color:#6b594d;line-height:1.7;font-size:11px;min-height:39px;margin:0 0 14px; }
 .product-details {margin:0 0 14px;border:1px solid #e4d2bf;border-radius:10px;background:#f6efe5;color:#3a1b12;overflow:hidden;}
 .product-details summary {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer;color:#6b3927;font-size:10px;font-weight:700;letter-spacing:.025em;list-style:none;}
@@ -397,6 +398,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .product-price small { color:#795b44;font-size:9px; }
 .card-add { width:100%;min-height:42px;padding:0 14px;border:0;border-radius:999px;background:#3a1b12;color:#f5f0e5;font:600 11px/1.25 var(--app-font-sans);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;transition:background .2s,transform .2s; }
 .card-add:hover { background:#8e492e;transform:translateY(-1px); }
+.card-add:disabled {background:#c9b9ac;color:#5e4a40;cursor:not-allowed;transform:none;}
 .gift-section { background:#3a1b12;color:#f5f0e5; }
 .gift-section .section-intro { color:#d8c4b5; }
 .gift-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1280px;margin:auto; }
@@ -497,6 +499,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #9a4e2c; outline-offs
 .pickup-input-frame input:focus {outline:0;}
 .pickup-input-frame input::-webkit-date-and-time-value {margin-inline:12px;text-align:left;}
 .pickup-date-time {display:grid;min-width:0;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.pickup-date-notice {margin:-4px 0 0!important;color:#7a3927!important;font-size:12px!important;line-height:1.45!important;}
 .pickup-fields .cancellation-notice {margin:2px 0 0;padding:12px 14px;border-left:3px solid #9b5435;border-radius:0 8px 8px 0;background:#eddfce;color:#3a1b12;font-size:13px;line-height:1.55;}
 .drawer-foot .button-dark:disabled {background:#baa99c;color:#f5f0e5;cursor:not-allowed;box-shadow:none;}
 .order-confirm-backdrop {position:fixed;inset:0;z-index:50;border:0;background:#1b0d09b8;}
